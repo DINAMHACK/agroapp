@@ -1,0 +1,41 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${DB_USER:-agroapp_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ChangeThisPassword123!}
+      POSTGRES_DB: ${DB_NAME:-agroapp_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-agroapp_user}:${DB_PASSWORD:-ChangeThisPassword123!}@db:5432/${DB_NAME:-agroapp_db}
+      JWT_SECRET: ${JWT_SECRET:-ndq58WMwzNcuskDOiCEZgx40GRY3VXfJyToHlBUPmaA1bL7er2j6pIKF9QhvSt}
+      PORT: 4000
+      NODE_ENV: ${NODE_ENV:-development}
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/.env:/app/.env
+
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: ${FRONTEND_API_URL:-http://localhost:4000/api}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+
+volumes:
+  pgdata:

@@ -1,0 +1,1 @@
+export default function allowed(roles=[]){ return (req,res,next)=>{ const role = req.user && req.user.role; if(!role) return res.status(403).json({error:'no role'}); if(roles.includes(role)) return next(); return res.status(403).json({error:'forbidden'}); } }
