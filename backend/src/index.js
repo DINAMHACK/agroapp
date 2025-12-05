@@ -70,4 +70,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Algo salió mal!', details: err.message });
 });
 
-app.listen(port, () => console.log(`Servidor escuchando en el puerto ${port}`));
+// Iniciar servidor
+app.listen(port, () => {
+  if (process.env.NODE_ENV === 'production') {
+    // En producción, usar logger silencioso o archivo
+    console.info(`Servidor iniciado en puerto ${port}`);
+  } else {
+    // En desarrollo, mostrar mensaje
+    console.log(`🚀 Servidor escuchando en http://localhost:${port}`);
+  }
+});

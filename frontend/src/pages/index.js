@@ -1,3 +1,14 @@
+/**
+ * Dashboard - Página Principal del Sistema
+ * 
+ * Muestra un resumen general de la actividad agrícola:
+ * - KPIs financieros (ingresos, egresos, balance)
+ * - Gráfico de barras con resumen financiero
+ * - Alertas de stock bajo
+ * 
+ * Requiere autenticación para acceder
+ */
+
 import { useEffect, useState } from 'react';
 import API, { setAuth } from '../services/api';
 import StockAlerts from '../components/StockAlerts';
@@ -19,6 +30,7 @@ import {
   Legend,
 } from 'chart.js';
 
+// Registrar componentes de Chart.js
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -28,32 +40,45 @@ ChartJS.register(
   Legend
 );
 
+/**
+ * Componente Dashboard
+ * Carga y muestra los KPIs financieros y alertas del sistema
+ */
 export default function Dashboard() {
+  // Estados para KPIs y carga
   const [kpi, setKpi] = useState({ ingresos: 0, egresos: 0 });
   const [loading, setLoading] = useState(true);
 
+  // Cargar datos financieros al montar el componente
   useEffect(() => {
     const token = localStorage.getItem('token');
     setAuth(token);
     setLoading(true);
+
+    // Obtener transacciones financieras
     API.get('/finanzas').then(r => {
       const rows = r.data;
+      // Calcular total de ingresos
       const ingresos = rows.filter(x => x.tipo === 'Ingreso').reduce((s, i) => s + Number(i.monto || 0), 0);
+      // Calcular total de egresos
       const egresos = rows.filter(x => x.tipo === 'Egreso').reduce((s, i) => s + Number(i.monto || 0), 0);
       setKpi({ ingresos, egresos });
     }).catch(() => { }).finally(() => setLoading(false));
   }, []);
 
+
+  // Configuración de datos para el gráfico de barras
   const data = {
     labels: ['Ingresos', 'Egresos'],
     datasets: [{
       label: 'Monto (S/.)',
       data: [kpi.ingresos, kpi.egresos],
-      backgroundColor: ['#2e7d32', '#ef5350'],
+      backgroundColor: ['#2e7d32', '#ef5350'], // Verde para ingresos, rojo para egresos
       borderRadius: 8,
     }]
   };
 
+  // Opciones de configuración del gráfico
   const options = {
     responsive: true,
     plugins: {
@@ -66,6 +91,7 @@ export default function Dashboard() {
     }
   };
 
+  // Calcular balance neto (ingresos - egresos)
   const balance = kpi.ingresos - kpi.egresos;
 
   if (loading) {
