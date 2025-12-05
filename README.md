@@ -8,12 +8,12 @@ Este es un sistema web completo que desarrollé para la gestión integral de act
 
 **Backend:**
 - Node.js con Express
-- MySQL como base de datos
+- PostgreSQL como base de datos
 - JWT para autenticación
 - Bcrypt para seguridad de contraseñas
 
 **Frontend:**
-- React.js
+- React.js con Next.js
 - CSS moderno con diseño responsivo
 - Axios para consumo de API
 
@@ -25,7 +25,7 @@ Este es un sistema web completo que desarrollé para la gestión integral de act
 
 ### Requisitos Previos
 - Node.js (v14 o superior)
-- MySQL (v8 o superior)
+- PostgreSQL (v12 o superior)
 - npm o yarn
 
 ### Backend
@@ -42,17 +42,15 @@ npm install
 
 3. Configurar variables de entorno creando un archivo `.env`:
 ```
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=tu_password
-DB_NAME=agroapp
-JWT_SECRET=tu_secreto_seguro
 PORT=4000
+DATABASE_URL=postgresql://agroapp_user:tu_password@localhost:5432/agroapp_db
+JWT_SECRET=tu_secreto_seguro
+FRONTEND_URL=http://localhost:3000
 ```
 
 4. Ejecutar las migraciones de base de datos:
 ```bash
-mysql -u root -p < ../migrations.sql
+psql -U agroapp_user -d agroapp_db -f ../migrations.sql
 ```
 
 5. Iniciar el servidor:
@@ -74,7 +72,7 @@ npm install
 
 3. Iniciar la aplicación:
 ```bash
-npm start
+npm run dev
 ```
 
 La aplicación estará disponible en `http://localhost:3000`
@@ -96,6 +94,7 @@ Ver instrucciones detalladas en `AgroAppMobile/README.md`
 
 - `docs/manual_usuario.md` - Guía de uso de la aplicación
 - `docs/api_endpoints.md` - Documentación de endpoints de la API
+- `CONFIGURACION.md` - Guía completa de configuración
 
 ## 👤 Autor
 
